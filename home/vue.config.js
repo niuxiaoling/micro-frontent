@@ -1,0 +1,31 @@
+const { defineConfig } = require('@vue/cli-service')
+const package = require('./package.json')
+
+module.exports = defineConfig({
+  transpileDependencies: true,
+  // 告诉子应用在这个地址加载静态资源，否则会去基座应用的域名下加载
+  publicPath: '//localhost:8083',
+  // 开发服务器
+  devServer: {
+    port: 8083,
+    open: true
+  },
+  configureWebpack: {
+    // 导出umd格式的包，在全局对象上挂载属性package.name，基座应用需要通过这个全局对象获取一些信息，比如子应用导出的生命周期函数
+    output: {
+      // library的值在所有子应用中需要唯一
+      library: package.name,
+      libraryTarget: 'umd'
+    }
+  },
+  // 配置 PostCSS，避免它去系统目录查找配置文件
+  css: {
+    loaderOptions: {
+      postcss: {
+        postcssOptions: {
+          config: false // 禁用外部配置文件查找
+        }
+      }
+    }
+  }
+})
